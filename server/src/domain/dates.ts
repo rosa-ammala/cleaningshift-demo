@@ -44,3 +44,11 @@ export function todayInHelsinki(now: Date = new Date()): IsoDate {
   // The sv-SE locale formats dates as YYYY-MM-DD.
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Helsinki' }).format(now);
 }
+
+const WEEKDAYS_FI = ['su', 'ma', 'ti', 'ke', 'to', 'pe', 'la'];
+
+/* '2026-12-08' -> 'ti 8.12.' */
+export function formatFinnishDate(date: IsoDate): string {
+  const d = toUtcDate(date);
+  return `${WEEKDAYS_FI[d.getUTCDay()]} ${d.getUTCDate()}.${d.getUTCMonth() + 1}.`;
+}

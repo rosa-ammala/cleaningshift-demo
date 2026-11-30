@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  margin-bottom: 1.25rem;
+}
+
+.guide__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+}
+
+.guide__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.guide__chevron {
+  display: inline-block;
+  font-size: 1.1rem;
+  color: var(--color-primary);
+  transition: transform 0.15s;
+}
+
+.guide__chevron--open {
+  transform: rotate(90deg);
+}
+
+.guide__body {
+  padding: 0 1rem 0.9rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.guide__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0.5rem;
+  padding-left: 1.25rem;
+}

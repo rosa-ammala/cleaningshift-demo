@@ -1,0 +1,45 @@
+<section class="panel" aria-label="Demon ohje">
+  <div class="guide__bar">
+    <button
+      type="button"
+      class="guide__toggle"
+      aria-controls="demo-guide-steps"
+      [attr.aria-expanded]="open()"
+      (click)="toggle()"
+    >
+      <span class="guide__chevron" [class.guide__chevron--open]="open()">›</span>
+      Näin kokeilet demoa
+    </button>
+    <button
+      type="button"
+      class="btn btn-secondary btn-small"
+      [disabled]="resetting()"
+      (click)="resetRequested.emit()"
+    >
+      {{ resetting() ? 'Palautetaan…' : 'Palauta demodata' }}
+    </button>
+  </div>
+
+  @if (open()) {
+    <div id="demo-guide-steps" class="guide__body">
+      <ol class="guide__steps">
+        <li>Merkitse <strong>Aino Laine</strong> poissaolevaksi aikajanalta hänen nimensä alta.</li>
+        <li>
+          Ainon käynnit siirtyvät <strong>Vaatii toimenpiteitä</strong> -listaan. Valitse käynti, niin näet
+          sijaisehdotukset pisteineen ja perusteluineen.
+        </li>
+        <li>
+          Hyväksy ehdotus <strong>Kaisa Lindholmin</strong> tai <strong>Maria Bergin</strong> käynnille. Asiakkaalle
+          syntyy ilmoitusluonnos.
+        </li>
+        <li>
+          Poikkeustilanne: <strong>Olli Rantasen</strong> käynnille ei löydy sijaista. Katso hylkäyssyyt ja siirrä
+          käynti toiseen päivään.
+        </li>
+      </ol>
+      <p class="muted small">
+        Kaikki data on kuvitteellista. Demo on yhteinen kaikille kokeilijoille, joten palauta alkutila tarvittaessa.
+      </p>
+    </div>
+  }
+</section>

@@ -32,6 +32,8 @@
     </nav>
   </section>
 
+  <app-demo-guide [resetting]="resetting()" (resetRequested)="resetDemo()" />
+
   @if (showsUpcomingDemoDay()) {
     <p class="alert alert--warning small">
       Tänään on viikonloppu, joten demo näyttää seuraavan arkipäivän tilanteen.

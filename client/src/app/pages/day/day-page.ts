@@ -20,6 +20,7 @@ import type {
   SuggestionsResult,
   VisitView,
 } from '../../core/models';
+import { DemoGuide } from '../../components/demo-guide/demo-guide';
 
 @Component({
   selector: 'app-day-page',
@@ -31,6 +32,7 @@ import type {
     AbsenceDialog,
     NotificationDialog,
     RescheduleDialog,
+    DemoGuide,
   ],
   templateUrl: './day-page.html',
   styleUrl: './day-page.scss',
@@ -92,6 +94,9 @@ export class DayPage {
 
   // Draft message to the customer
   protected readonly notification = signal<CustomerNotification | null>(null);
+
+  // Demo reset
+  protected readonly resetting = signal(false);
 
   constructor() {
     this.api.getDemo().subscribe({
@@ -331,6 +336,38 @@ export class DayPage {
         // The options may be out of date: refresh them and show why.
         this.loadRescheduleOptions(visit);
         this.rescheduleError.set(apiErrorMessage(e));
+      },
+    });
+  }
+
+  // --- Demo reset ---
+
+  protected resetDemo(): void {
+    if (!confirm('Palautetaanko demodata alkutilaan? Kaikki poissaolot ja muutokset poistuvat.')) return;
+
+    this.resetting.set(true);
+    this.api.resetDemo().subscribe({
+      next: ({ demoDate }) => {
+        this.resetting.set(false);
+
+        // Clear all UI state that refers to the old data.
+        this.closeAbsenceDialog();
+        this.closeReschedule();
+        this.clearSelection();
+        this.notification.set(null);
+
+        // If we are already on the demo day, the selected date does not change and the
+        // effect will not reload the day, so load it here.
+        const alreadyOnDemoDay = this.date() === undefined && this.demoDate() === demoDate;
+        this.demoDate.set(demoDate);
+        void this.router.navigate([], { queryParams: {} });
+        if (alreadyOnDemoDay) this.loadDay(demoDate);
+
+        this.showNotice('Demodata palautettu alkutilaan.');
+      },
+      error: (e) => {
+        this.resetting.set(false);
+        this.error.set(apiErrorMessage(e));
       },
     });
   }

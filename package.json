@@ -1,0 +1,13 @@
+{
+  "name": "cleaningshift-demo",
+  "private": true,
+  "description": "Minidemo: äkillisen poissaolon hallinta siivousvuoroissa",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "build": "npm ci --include=dev --prefix server && npm ci --include=dev --prefix client && npm run build --prefix client && npm run build --prefix server",
+    "start": "npm start --prefix server",
+    "test": "npm test --prefix server && npm test --prefix client -- --watch=false"
+  }
+}

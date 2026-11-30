@@ -1,0 +1,67 @@
+<dialog #dialog class="dialog dialog--wide" aria-labelledby="reschedule-title" (close)="closed.emit()">
+  @if (visit(); as v) {
+    <h2 id="reschedule-title">Siirrä käynti toiseen päivään</h2>
+    <p>
+      <strong>{{ v.customer.name }}</strong>, klo {{ v.startTime }}–{{ v.endTime }} · alkuperäinen päivä
+      {{ formatDayShort(v.date) }}
+    </p>
+    <p class="muted small">
+      Käynti siirretään samaan kellonaikaan. Jokaiselle päivälle näytetään sopivin tekijä samoilla säännöillä kuin
+      sijaisehdotuksissa.
+    </p>
+
+    @if (loading()) {
+      <p class="muted small">Haetaan vaihtoehtoja…</p>
+    }
+
+    @if (error(); as message) {
+      <p class="alert alert--error small" role="alert">{{ message }}</p>
+    }
+
+    @if (options(); as list) {
+      @if (nothingAvailable()) {
+        <p class="alert alert--warning small">
+          Seuraaville {{ list.length }} arkipäivälle ei löytynyt sopivaa tekijää. Sovi uusi aika asiakkaan kanssa.
+        </p>
+      }
+
+      <ul class="options">
+        @for (option of list; track option.date) {
+          @let recommended = option.date === recommendedDate();
+          <li class="option" [class.option--recommended]="recommended" [class.option--none]="!option.bestCandidate">
+            <span class="option__date">{{ formatDayShort(option.date) }}</span>
+
+            @if (option.bestCandidate; as candidate) {
+              <div>
+                <span class="option__name">{{ candidate.cleanerName }}</span>
+                <span class="muted small"> · {{ candidate.score }} p</span>
+                <ul class="option__reasons">
+                  @for (reason of candidate.reasons; track reason.text) {
+                    <li>{{ formatPoints(reason.points) }} {{ reason.text }}</li>
+                  }
+                </ul>
+              </div>
+              <button
+                type="button"
+                class="btn"
+                [class.btn-primary]="recommended"
+                [class.btn-secondary]="!recommended"
+                [disabled]="savingDate() !== null"
+                (click)="chosen.emit(option)"
+              >
+                {{ savingDate() === option.date ? 'Siirretään…' : 'Siirrä' }}
+              </button>
+            } @else {
+              <span class="small">Ei sopivaa tekijää</span>
+              <span></span>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="dialog__actions">
+      <button type="button" class="btn btn-secondary" (click)="dialog.close()">Peruuta</button>
+    </div>
+  }
+</dialog>

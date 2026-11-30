@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { formatPoints, visitTags } from '../../core/format';
-import type { CandidateView, SuggestionsResult } from '../../core/models';
+import type { CandidateView, SuggestionsResult, VisitView } from '../../core/models';
 
 @Component({
   selector: 'app-suggestions-panel',
@@ -16,6 +16,7 @@ export class SuggestionsPanel {
 
   readonly assign = output<CandidateView>();
   readonly closed = output<void>();
+  readonly reschedule = output<VisitView>();
 
   protected readonly visitTags = visitTags;
   protected readonly formatPoints = formatPoints;

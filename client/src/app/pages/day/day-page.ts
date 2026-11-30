@@ -7,21 +7,39 @@ import {
   NotificationDialog,
   type CustomerNotification,
 } from '../../components/notification-dialog/notification-dialog';
+import { RescheduleDialog } from '../../components/reschedule-dialog/reschedule-dialog';
 import { SuggestionsPanel } from '../../components/suggestions-panel/suggestions-panel';
 import { UnassignedList } from '../../components/unassigned-list/unassigned-list';
 import { ApiService, apiErrorMessage } from '../../core/api.service';
-import { addWeekdays, todayLocal } from '../../core/dates';
-import type { CandidateView, CleanerDayView, DayView, SuggestionsResult, VisitView } from '../../core/models';
+import { addWeekdays, formatDayShort, todayLocal } from '../../core/dates';
+import type {
+  CandidateView,
+  CleanerDayView,
+  DayView,
+  RescheduleOption,
+  SuggestionsResult,
+  VisitView,
+} from '../../core/models';
 
 @Component({
   selector: 'app-day-page',
-  imports: [DatePipe, CleanerTimeline, UnassignedList, SuggestionsPanel, AbsenceDialog, NotificationDialog],
+  imports: [
+    DatePipe,
+    CleanerTimeline,
+    UnassignedList,
+    SuggestionsPanel,
+    AbsenceDialog,
+    NotificationDialog,
+    RescheduleDialog,
+  ],
   templateUrl: './day-page.html',
   styleUrl: './day-page.scss',
 })
 export class DayPage {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
+
+  protected readonly formatDayShort = formatDayShort;
 
   /* Optional `?date=YYYY-MM-DD` query parameter, bound by the router. */
   readonly date = input<string>();
@@ -42,7 +60,10 @@ export class DayPage {
   protected readonly day = signal<DayView | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  // Success message, optionally with a link to the date a visit was moved to
   protected readonly notice = signal<string | null>(null);
+  protected readonly movedToDate = signal<string | null>(null);
 
   protected readonly visitCount = computed(() => {
     const day = this.day();
@@ -61,6 +82,13 @@ export class DayPage {
   protected readonly suggestionsLoading = signal(false);
   protected readonly suggestionsError = signal<string | null>(null);
   protected readonly assigningId = signal<number | null>(null);
+
+  // Reschedule dialog
+  protected readonly rescheduleTarget = signal<VisitView | null>(null);
+  protected readonly rescheduleOptions = signal<RescheduleOption[] | null>(null);
+  protected readonly rescheduleLoading = signal(false);
+  protected readonly rescheduleError = signal<string | null>(null);
+  protected readonly reschedulingDate = signal<string | null>(null);
 
   // Draft message to the customer
   protected readonly notification = signal<CustomerNotification | null>(null);
@@ -101,6 +129,18 @@ export class DayPage {
     });
   }
 
+  // --- Notices ---
+
+  private showNotice(text: string, movedTo: string | null = null): void {
+    this.notice.set(text);
+    this.movedToDate.set(movedTo);
+  }
+
+  private clearNotice(): void {
+    this.notice.set(null);
+    this.movedToDate.set(null);
+  }
+
   // --- Date navigation ---
 
   protected previousDay(): void {
@@ -114,12 +154,12 @@ export class DayPage {
   }
 
   protected goToDemoDay(): void {
-    this.notice.set(null);
+    this.clearNotice();
     void this.router.navigate([], { queryParams: {} });
   }
 
-  private goToDate(date: string): void {
-    this.notice.set(null);
+  protected goToDate(date: string): void {
+    this.clearNotice();
     void this.router.navigate([], { queryParams: { date } });
   }
 
@@ -156,7 +196,7 @@ export class DayPage {
           this.absenceTarget.set(null);
           const count = result.unassignedVisitIds.length;
           const visitsText = count === 1 ? '1 käynti siirtyi' : `${count} käyntiä siirtyi`;
-          this.notice.set(`${cleaner.name} merkitty poissaolevaksi. ${visitsText} "Vaatii toimenpiteitä" -listaan.`);
+          this.showNotice(`${cleaner.name} merkitty poissaolevaksi. ${visitsText} "Vaatii toimenpiteitä" -listaan.`);
           this.loadDay(date);
         },
         error: (e) => {
@@ -169,7 +209,7 @@ export class DayPage {
   // --- Substitute suggestions ---
 
   protected selectVisit(visit: VisitView): void {
-    this.notice.set(null);
+    this.clearNotice();
     this.selectedVisitId.set(visit.id);
     this.suggestions.set(null);
     this.loadSuggestions(visit.id);
@@ -181,7 +221,7 @@ export class DayPage {
     this.suggestionsError.set(null);
   }
 
-  /* Suggestions are always computed from the current data, so refresh them when the day changes. */
+  /** Suggestions are always computed from the current data, so refresh them when the day changes. */
   private refreshSelection(day: DayView): void {
     const visitId = this.selectedVisitId();
     if (visitId === null) return;
@@ -220,7 +260,7 @@ export class DayPage {
       next: (result) => {
         this.assigningId.set(null);
         this.clearSelection();
-        this.notice.set(
+        this.showNotice(
           `Käynti klo ${visit.startTime}–${visit.endTime} (${visit.customer.name}) annettiin siivoojalle ${candidate.cleanerName}.`,
         );
         this.notification.set({ title: `Ilmoitus asiakkaalle: ${visit.customer.name}`, text: result.notification });
@@ -231,6 +271,66 @@ export class DayPage {
         // The situation may have changed since the suggestions were loaded: refresh them and show why.
         this.loadSuggestions(visit.id);
         this.suggestionsError.set(apiErrorMessage(e));
+      },
+    });
+  }
+
+  // --- Reschedule (the exception path) ---
+
+  protected openReschedule(visit: VisitView): void {
+    this.rescheduleTarget.set(visit);
+    this.rescheduleOptions.set(null);
+    this.loadRescheduleOptions(visit);
+  }
+
+  protected closeReschedule(): void {
+    this.rescheduleTarget.set(null);
+    this.rescheduleOptions.set(null);
+    this.rescheduleError.set(null);
+  }
+
+  private loadRescheduleOptions(visit: VisitView): void {
+    this.rescheduleLoading.set(true);
+    this.rescheduleError.set(null);
+    this.api.getRescheduleOptions(visit.id).subscribe({
+      next: (result) => {
+        this.rescheduleLoading.set(false);
+        if (this.rescheduleTarget()?.id === visit.id) this.rescheduleOptions.set(result.options);
+      },
+      error: (e) => {
+        this.rescheduleLoading.set(false);
+        this.rescheduleError.set(apiErrorMessage(e));
+      },
+    });
+  }
+
+  protected reschedule(option: RescheduleOption): void {
+    const visit = this.rescheduleTarget();
+    const date = this.selectedDate();
+    const candidate = option.bestCandidate;
+    if (!visit || !date || !candidate) return;
+
+    this.reschedulingDate.set(option.date);
+    this.rescheduleError.set(null);
+
+    this.api.reschedule(visit.id, option.date, candidate.cleanerId).subscribe({
+      next: (result) => {
+        this.reschedulingDate.set(null);
+        this.closeReschedule();
+        this.clearSelection();
+        this.showNotice(
+          `Käynti (${visit.customer.name}) siirrettiin päivälle ${formatDayShort(option.date)} ` +
+            `klo ${visit.startTime}–${visit.endTime}, tekijänä ${candidate.cleanerName}.`,
+          option.date,
+        );
+        this.notification.set({ title: `Ilmoitus asiakkaalle: ${visit.customer.name}`, text: result.notification });
+        this.loadDay(date);
+      },
+      error: (e) => {
+        this.reschedulingDate.set(null);
+        // The options may be out of date: refresh them and show why.
+        this.loadRescheduleOptions(visit);
+        this.rescheduleError.set(apiErrorMessage(e));
       },
     });
   }

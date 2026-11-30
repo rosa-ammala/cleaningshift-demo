@@ -60,10 +60,13 @@
         }
       </ol>
     } @else {
-      <div class="panel__body">
-        <p class="alert alert--warning small no-match">
+      <div class="panel__body no-match">
+        <p class="alert alert--warning small">
           Sopivaa sijaista ei löytynyt tälle päivälle. Syyt näkyvät alla.
         </p>
+        <button type="button" class="btn btn-primary" (click)="reschedule.emit(s.visit)">
+          Siirrä toiseen päivään
+        </button>
       </div>
     }
 

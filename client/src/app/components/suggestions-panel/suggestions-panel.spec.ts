@@ -72,4 +72,13 @@ describe('SuggestionsPanel', () => {
     expect(element.querySelector<HTMLDetailsElement>('details.rejected')?.open).toBe(true);
     expect(element.querySelector('.rejected__reasons')?.textContent).toContain('Allergia asiakkaan lemmikille: kissa');
   });
+
+  it('offers rescheduling when nobody fits', () => {
+    const fixture = render({ ...withCandidates, candidates: [] });
+    let emitted: number | undefined;
+    fixture.componentInstance.reschedule.subscribe((v) => (emitted = v.id));
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.no-match button')?.click();
+    expect(emitted).toBe(visit.id);
+  });
 });

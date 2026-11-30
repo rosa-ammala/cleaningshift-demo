@@ -39,7 +39,14 @@
   }
 
   @if (notice(); as message) {
-    <p class="alert alert--success" role="status">{{ message }}</p>
+    <p class="alert alert--success" role="status">
+      {{ message }}
+      @if (movedToDate(); as moved) {
+        <button type="button" class="alert-link" (click)="goToDate(moved)">
+          Näytä {{ formatDayShort(moved) }} ›
+        </button>
+      }
+    </p>
   }
 
   <div class="day-layout">
@@ -58,6 +65,7 @@
           [error]="suggestionsError()"
           [assigningId]="assigningId()"
           (assign)="assign($event)"
+          (reschedule)="openReschedule($event)"
           (closed)="clearSelection()"
         />
       }
@@ -71,6 +79,16 @@
     [error]="absenceError()"
     (confirmed)="submitAbsence($event)"
     (closed)="closeAbsenceDialog()"
+  />
+
+  <app-reschedule-dialog
+    [visit]="rescheduleTarget()"
+    [options]="rescheduleOptions()"
+    [loading]="rescheduleLoading()"
+    [error]="rescheduleError()"
+    [savingDate]="reschedulingDate()"
+    (chosen)="reschedule($event)"
+    (closed)="closeReschedule()"
   />
 
   <app-notification-dialog [notification]="notification()" (closed)="notification.set(null)" />

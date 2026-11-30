@@ -1,0 +1,15 @@
+@if (error(); as message) {
+  <p class="alert alert--error">{{ message }}</p>
+}
+
+@if (loading() && !day()) {
+  <p class="muted">Ladataan…</p>
+}
+
+@if (day(); as d) {
+  <h1 class="day-title">{{ d.date | date: 'EEEE d.M.yyyy' }}</h1>
+  <p class="muted">
+    {{ d.cleaners.length }} siivoojaa · {{ visitCount() }} käyntiä ·
+    {{ d.unassigned.length }} vaatii toimenpiteitä
+  </p>
+}

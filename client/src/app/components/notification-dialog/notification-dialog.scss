@@ -1,0 +1,15 @@
+.dialog--wide {
+  width: min(560px, calc(100vw - 2rem));
+}
+
+.draft {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}

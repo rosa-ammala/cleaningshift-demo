@@ -10,22 +10,32 @@
     <ul class="list">
       @for (visit of visits(); track visit.id) {
         @let tags = visitTags(visit);
-        <li class="item">
-          <span class="item__time">{{ visit.startTime }}–{{ visit.endTime }}</span>
-          <span class="item__customer">{{ visit.customer.name }}</span>
-          <span class="muted small">
-            {{ visit.customer.areaName }}
-            @if (visit.originalCleaner) {
-              · alun perin {{ visit.originalCleaner.name }}
-            }
-          </span>
-          @if (tags.length > 0) {
-            <span class="item__tags">
-              @for (tag of tags; track tag) {
-                <span class="chip">{{ tag }}</span>
+        @let isSelected = visit.id === selectedId();
+        <li>
+          <button
+            type="button"
+            class="item"
+            [class.item--selected]="isSelected"
+            [attr.aria-pressed]="isSelected"
+            (click)="visitSelected.emit(visit)"
+          >
+            <span class="item__time">{{ visit.startTime }}–{{ visit.endTime }}</span>
+            <span class="item__customer">{{ visit.customer.name }}</span>
+            <span class="muted small">
+              {{ visit.customer.areaName }}
+              @if (visit.originalCleaner) {
+                · alun perin {{ visit.originalCleaner.name }}
               }
             </span>
-          }
+            @if (tags.length > 0) {
+              <span class="item__tags">
+                @for (tag of tags; track tag) {
+                  <span class="chip">{{ tag }}</span>
+                }
+              </span>
+            }
+            <span class="item__action">{{ isSelected ? 'Ehdotukset alla' : 'Etsi sijainen ›' }}</span>
+          </button>
         </li>
       }
     </ul>

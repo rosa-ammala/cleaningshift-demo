@@ -1,0 +1,88 @@
+<section class="panel" aria-labelledby="suggestions-title">
+  <header class="panel__header">
+    <h2 id="suggestions-title">Sijaisehdotukset</h2>
+    <button type="button" class="icon-btn" aria-label="Sulje ehdotukset" (click)="closed.emit()">✕</button>
+  </header>
+
+  @if (loading() && !suggestions()) {
+    <p class="panel__body muted small">Haetaan ehdotuksia…</p>
+  }
+
+  @if (error(); as message) {
+    <p class="alert alert--error small panel-alert" role="alert">{{ message }}</p>
+  }
+
+  @if (suggestions(); as s) {
+    @let tags = visitTags(s.visit);
+    <div class="panel__body summary">
+      <strong>{{ s.visit.startTime }}–{{ s.visit.endTime }} {{ s.visit.customer.name }}</strong>
+      <span class="muted small">{{ s.visit.customer.address }}, {{ s.visit.customer.areaName }}</span>
+      @if (tags.length > 0) {
+        <span class="tags">
+          @for (tag of tags; track tag) {
+            <span class="chip">{{ tag }}</span>
+          }
+        </span>
+      }
+    </div>
+
+    @if (s.candidates.length > 0) {
+      <ol class="candidates">
+        @for (candidate of s.candidates; track candidate.cleanerId; let first = $first) {
+          <li class="candidate" [class.candidate--best]="first">
+            <div class="candidate__head">
+              <span class="candidate__name">{{ candidate.cleanerName }}</span>
+              <span class="score">{{ candidate.score }} p</span>
+            </div>
+            <ul class="reasons">
+              @for (reason of candidate.reasons; track reason.text) {
+                <li>
+                  <span class="points" [class.points--zero]="reason.points === 0">{{ formatPoints(reason.points) }}</span>
+                  {{ reason.text }}
+                </li>
+              }
+            </ul>
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="first"
+              [class.btn-secondary]="!first"
+              [disabled]="assigningId() !== null"
+              (click)="assign.emit(candidate)"
+            >
+              @if (assigningId() === candidate.cleanerId) {
+                Tallennetaan…
+              } @else {
+                {{ first ? 'Hyväksy ehdotus' : 'Valitse' }}
+              }
+            </button>
+          </li>
+        }
+      </ol>
+    } @else {
+      <div class="panel__body">
+        <p class="alert alert--warning small no-match">
+          Sopivaa sijaista ei löytynyt tälle päivälle. Syyt näkyvät alla.
+        </p>
+      </div>
+    }
+
+    @if (s.rejected.length > 0) {
+      <details class="rejected" [open]="s.candidates.length === 0">
+        <summary>Hylätyt ({{ s.rejected.length }})</summary>
+        <ul>
+          @for (rejected of s.rejected; track rejected.cleanerId) {
+            <li>
+              <span class="rejected__name">{{ rejected.cleanerName }}</span>
+              <ul class="rejected__reasons">
+                @for (reason of rejected.reasons; track reason) {
+                  <li>{{ reason }}</li>
+                }
+              </ul>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  }
+</section>

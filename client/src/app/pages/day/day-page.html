@@ -44,8 +44,23 @@
 
   <div class="day-layout">
     <app-cleaner-timeline [day]="d" (markAbsent)="openAbsenceDialog($event)" />
+
     <aside class="day-layout__side">
-      <app-unassigned-list [visits]="d.unassigned" />
+      <app-unassigned-list
+        [visits]="d.unassigned"
+        [selectedId]="selectedVisitId()"
+        (visitSelected)="selectVisit($event)"
+      />
+      @if (selectedVisitId() !== null) {
+        <app-suggestions-panel
+          [suggestions]="suggestions()"
+          [loading]="suggestionsLoading()"
+          [error]="suggestionsError()"
+          [assigningId]="assigningId()"
+          (assign)="assign($event)"
+          (closed)="clearSelection()"
+        />
+      }
     </aside>
   </div>
 
@@ -57,4 +72,6 @@
     (confirmed)="submitAbsence($event)"
     (closed)="closeAbsenceDialog()"
   />
+
+  <app-notification-dialog [notification]="notification()" (closed)="notification.set(null)" />
 }

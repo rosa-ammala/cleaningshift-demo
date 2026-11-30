@@ -38,9 +38,15 @@
 
 .day-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   gap: 1.25rem;
   align-items: start;
+}
+
+.day-layout__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 // On narrow screens the needs-action list comes first: it is the dispatcher's to-do list.

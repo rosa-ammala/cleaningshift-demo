@@ -1,0 +1,13 @@
+<dialog #dialog class="dialog dialog--wide" aria-labelledby="notification-title" (close)="closed.emit()">
+  @if (notification(); as n) {
+    <h2 id="notification-title">{{ n.title }}</h2>
+    <p class="muted small">Luonnos asiakkaalle lähetettävästä viestistä. Demossa viestiä ei lähetetä.</p>
+    <pre class="draft">{{ n.text }}</pre>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn-secondary" (click)="copy(n.text)">
+        {{ copied() ? 'Kopioitu ✓' : 'Kopioi teksti' }}
+      </button>
+      <button type="button" class="btn btn-primary" (click)="dialog.close()">Valmis</button>
+    </div>
+  }
+</dialog>

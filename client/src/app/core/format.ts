@@ -7,3 +7,8 @@ export function visitTags(visit: VisitView): string[] {
     ...visit.requiredSkills.map((s) => `vaatii: ${SKILL_LABELS[s]}`),
   ];
 }
+
+/** 3 -> '+3', 0 -> '0' */
+export function formatPoints(points: number): string {
+  return points > 0 ? `+${points}` : String(points);
+}

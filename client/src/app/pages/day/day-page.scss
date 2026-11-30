@@ -1,8 +1,55 @@
-.day-title {
-  font-size: 1.5rem;
+.day-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.day-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   margin-bottom: 0.25rem;
+}
+
+.day-title {
+  font-size: 1.6rem;
 
   &::first-letter {
     text-transform: uppercase;
+  }
+}
+
+.demo-chip {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.day-nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.day-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+// On narrow screens the needs-action list comes first: it is the dispatcher's to-do list.
+@media (max-width: 960px) {
+  .day-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .day-layout__side {
+    order: -1;
   }
 }

@@ -1,0 +1,44 @@
+<dialog #dialog class="dialog" aria-labelledby="absence-title" (close)="closed.emit()">
+  @if (cleaner(); as c) {
+    <form (submit)="submit($event)">
+      <h2 id="absence-title">Merkitse poissaolo</h2>
+      <p>
+        <strong>{{ c.name }}</strong>, alkaen {{ date() | date: 'EEEE d.M.' }}
+      </p>
+
+      <label class="field">
+        <span>Syy</span>
+        <select (change)="onReasonChange($event)">
+          @for (r of reasons; track r) {
+            <option [value]="r" [selected]="r === reason()">{{ r }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Kesto</span>
+        <select (change)="onDaysChange($event)">
+          @for (length of lengths; track length.days) {
+            <option [value]="length.days" [selected]="length.days === days()">{{ length.label }}</option>
+          }
+        </select>
+      </label>
+
+      <p class="muted small">
+        Poissaolevan siivoojan käynnit siirtyvät "Vaatii toimenpiteitä" -listaan, josta niille etsitään
+        sijainen.
+      </p>
+
+      @if (error(); as message) {
+        <p class="alert alert--error" role="alert">{{ message }}</p>
+      }
+
+      <div class="dialog__actions">
+        <button type="button" class="btn btn-secondary" (click)="dialog.close()">Peruuta</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Tallennetaan…' : 'Merkitse poissaolevaksi' }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>

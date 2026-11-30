@@ -1,5 +1,5 @@
 @if (error(); as message) {
-  <p class="alert alert--error">{{ message }}</p>
+  <p class="alert alert--error" role="alert">{{ message }}</p>
 }
 
 @if (loading() && !day()) {
@@ -7,9 +7,54 @@
 }
 
 @if (day(); as d) {
-  <h1 class="day-title">{{ d.date | date: 'EEEE d.M.yyyy' }}</h1>
-  <p class="muted">
-    {{ d.cleaners.length }} siivoojaa · {{ visitCount() }} käyntiä ·
-    {{ d.unassigned.length }} vaatii toimenpiteitä
-  </p>
+  <section class="day-header">
+    <div>
+      <div class="day-title-row">
+        <h1 class="day-title">{{ d.date | date: 'EEEE d.M.yyyy' }}</h1>
+        @if (isDemoDay()) {
+          <span class="demo-chip">Demopäivä</span>
+        }
+      </div>
+      <p class="muted">
+        {{ d.cleaners.length }} siivoojaa · {{ visitCount() }} käyntiä
+        @if (loading()) {
+          · päivitetään…
+        }
+      </p>
+    </div>
+
+    <nav class="day-nav" aria-label="Päivän valinta">
+      <button type="button" class="btn btn-secondary" (click)="previousDay()">‹ Edellinen</button>
+      @if (!isDemoDay()) {
+        <button type="button" class="btn btn-secondary" (click)="goToDemoDay()">Demopäivä</button>
+      }
+      <button type="button" class="btn btn-secondary" (click)="nextDay()">Seuraava ›</button>
+    </nav>
+  </section>
+
+  @if (showsUpcomingDemoDay()) {
+    <p class="alert alert--warning small">
+      Tänään on viikonloppu, joten demo näyttää seuraavan arkipäivän tilanteen.
+    </p>
+  }
+
+  @if (notice(); as message) {
+    <p class="alert alert--success" role="status">{{ message }}</p>
+  }
+
+  <div class="day-layout">
+    <app-cleaner-timeline [day]="d" (markAbsent)="openAbsenceDialog($event)" />
+    <aside class="day-layout__side">
+      <app-unassigned-list [visits]="d.unassigned" />
+    </aside>
+  </div>
+
+  <app-absence-dialog
+    [cleaner]="absenceTarget()"
+    [date]="d.date"
+    [saving]="savingAbsence()"
+    [error]="absenceError()"
+    (confirmed)="submitAbsence($event)"
+    (closed)="closeAbsenceDialog()"
+  />
 }

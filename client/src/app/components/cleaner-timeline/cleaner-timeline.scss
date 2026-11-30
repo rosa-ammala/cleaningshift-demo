@@ -1,0 +1,145 @@
+:host {
+  display: block;
+}
+
+.timeline {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 210px minmax(560px, 1fr);
+  border-top: 1px solid var(--color-border);
+}
+
+.row--header {
+  border-top: 0;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+
+  .track {
+    min-height: 30px;
+  }
+}
+
+.row--absent {
+  background: repeating-linear-gradient(-45deg, #fafbfc 0 8px, #f1f3f5 8px 16px);
+
+  .name {
+    color: var(--color-muted);
+  }
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.6rem 0.75rem;
+  border-right: 1px solid var(--color-border);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.meta {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.absent-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.track {
+  position: relative;
+  min-height: 72px;
+  margin: 0 1.25rem;
+}
+
+.tick {
+  position: absolute;
+  top: 7px;
+  transform: translateX(-50%);
+}
+
+.work {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  background: var(--color-bg);
+  border-radius: 6px;
+}
+
+.visit {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  padding: 0.2rem 0.4rem;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  border-radius: 6px;
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.visit--substitute {
+  border-left-color: var(--color-warning);
+  background: var(--color-warning-bg);
+}
+
+.visit__time {
+  font-weight: 600;
+}
+
+.visit__text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.visit__flag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-warning);
+}
+
+.empty {
+  position: absolute;
+  top: 50%;
+  left: 0.5rem;
+  transform: translateY(-50%);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}

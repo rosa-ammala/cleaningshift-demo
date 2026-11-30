@@ -1,0 +1,61 @@
+<div class="timeline">
+  <div class="row row--header">
+    <div class="who">Siivooja</div>
+    <div class="track">
+      @for (tick of ticks(); track tick.label) {
+        <span class="tick" [style.left.%]="tick.left">{{ tick.label }}</span>
+      }
+    </div>
+  </div>
+
+  @for (row of rows(); track row.cleaner.id) {
+    <div class="row" [class.row--absent]="row.cleaner.absence">
+      <div class="who">
+        <span class="name">{{ row.cleaner.name }}</span>
+        <span class="meta">{{ row.cleaner.homeArea }} · {{ row.cleaner.workStart }}–{{ row.cleaner.workEnd }}</span>
+        @if (row.tags.length > 0) {
+          <span class="tags">
+            @for (tag of row.tags; track tag) {
+              <span class="chip">{{ tag }}</span>
+            }
+          </span>
+        }
+        @if (row.cleaner.absence; as absence) {
+          <span class="absent-badge">Poissa: {{ absence.reason }}</span>
+        } @else {
+          <button type="button" class="link-btn" (click)="markAbsent.emit(row.cleaner)">
+            Merkitse poissaolevaksi
+          </button>
+        }
+      </div>
+
+      <div class="track">
+        <div class="work" [style.left.%]="row.workHours.left" [style.width.%]="row.workHours.width"></div>
+
+        @for (item of row.visits; track item.visit.id) {
+          <div
+            class="visit"
+            [class.visit--substitute]="item.isSubstitute"
+            [style.left.%]="item.position.left"
+            [style.width.%]="item.position.width"
+            [title]="item.title"
+          >
+            <span class="visit__time">{{ item.visit.startTime }}–{{ item.visit.endTime }}</span>
+            <span class="visit__text">{{ item.visit.customer.name }}</span>
+            @if (item.isSubstitute) {
+              <span class="visit__flag">Sijainen</span>
+            } @else if (item.visit.rescheduledFrom) {
+              <span class="visit__flag">Siirretty</span>
+            } @else {
+              <span class="visit__text muted">{{ item.visit.customer.areaName }}</span>
+            }
+          </div>
+        }
+
+        @if (row.visits.length === 0 && !row.cleaner.absence) {
+          <span class="empty">Ei käyntejä</span>
+        }
+      </div>
+    </div>
+  }
+</div>

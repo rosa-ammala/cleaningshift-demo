@@ -1,6 +1,6 @@
 .app-header {
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background: linear-gradient(90deg, var(--color-navy), var(--color-navy-dark));
+  border-bottom: 3px solid var(--color-accent);
 }
 
 .app-header__inner,
@@ -26,20 +26,21 @@
 .brand__title {
   font-weight: 700;
   font-size: 1.1rem;
-  color: var(--color-primary);
+  color: #fff;
 }
 
 .brand__subtitle {
   font-size: 0.85rem;
-  color: var(--color-muted);
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .demo-badge {
   font-size: 0.8rem;
+  font-weight: 600;
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  background: var(--color-warning-bg);
-  color: var(--color-warning);
+  background: var(--color-accent);
+  color: var(--color-navy);
   white-space: nowrap;
 }
 

@@ -1,28 +1,42 @@
 // Global design tokens and shared utility classes.
+// Colours follow the Kotova palette. Tints that are not in the palette are marked "derived".
 :root {
-  --color-bg: #f5f6f8;
+  // Brand
+  --color-navy: #000c54;
+  --color-navy-dark: #000c45;
+  --color-accent: #61ce70; // never as text on white: contrast only 2:1
+
+  // Surfaces
+  --color-page: #ffffff;
   --color-surface: #ffffff;
-  --color-border: #dde1e6;
-  --color-text: #1f2328;
-  --color-muted: #5f6b7a;
+  --color-bg: #f3f5f9; // subtle fill for hover states, bands and chips
+  --color-border: #e1e5ed;
 
-  --color-primary: #1f6f5c;
-  --color-primary-hover: #185a4a;
-  --color-primary-soft: #e6f2ee;
+  // Text
+  --color-heading: #000000;
+  --color-text: #364153;
+  --color-muted: #4a5565;
 
-  --color-warning: #8a4b00;
-  --color-warning-bg: #fff4e5;
-  --color-danger: #b42318;
-  --color-danger-bg: #fdecea;
+  // Interactive
+  --color-primary: #213f80;
+  --color-primary-hover: #007ca8;
+  --color-primary-soft: #e8eef8; // selected and highlighted backgrounds
+
+  // Status colours keep their meaning and stay readable on white
+  --color-warning: #b34a00;
+  --color-warning-bg: #fff6d9;
+  --color-danger: #cf2e2e;
+  --color-danger-bg: #fef2f5;
   --color-success: #1a7f37;
-  --color-success-bg: #e8f5ec;
+  --color-success-bg: #e9f8eb;
 
-  --radius: 8px;
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --radius: 8px; // large boxes
+  --radius-control: 4px; // buttons and inputs
+  --shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--color-text);
-  background: var(--color-bg);
+  background: var(--color-page);
 }
 
 * {
@@ -39,10 +53,15 @@ h2,
 h3 {
   line-height: 1.2;
   margin: 0;
+  color: var(--color-heading);
 }
 
 .muted {
   color: var(--color-muted);
+}
+
+.small {
+  font-size: 0.85rem;
 }
 
 // --- Buttons ---
@@ -52,11 +71,14 @@ h3 {
   gap: 0.4rem;
   padding: 0.45rem 0.9rem;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   font: inherit;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
 
   &:disabled {
     opacity: 0.55;
@@ -64,7 +86,7 @@ h3 {
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-primary-hover);
     outline-offset: 2px;
   }
 }
@@ -80,11 +102,13 @@ h3 {
 
 .btn-secondary {
   background: var(--color-surface);
-  border-color: var(--color-border);
-  color: var(--color-text);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 
   &:hover:not(:disabled) {
-    background: var(--color-bg);
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary-hover);
+    color: var(--color-primary-hover);
   }
 }
 
@@ -162,21 +186,22 @@ h3 {
   text-align: center;
 }
 
+// Accent green always with dark text (contrast 9:1)
 .count--zero {
-  background: var(--color-success-bg);
-  color: var(--color-success);
+  background: var(--color-accent);
+  color: var(--color-navy);
 }
 
 // --- Dialogs and form fields ---
 .dialog {
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 1.5rem;
   width: min(460px, calc(100vw - 2rem));
-  box-shadow: 0 20px 40px rgba(16, 24, 40, 0.2);
+  box-shadow: var(--shadow);
 
   &::backdrop {
-    background: rgba(16, 24, 40, 0.45);
+    background: rgba(0, 12, 84, 0.45);
   }
 
   h2 {
@@ -202,13 +227,15 @@ h3 {
   select {
     font: inherit;
     font-weight: 400;
+    color: var(--color-text);
     padding: 0.45rem 0.5rem;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-control);
     background: var(--color-surface);
-  }
-}
 
-.small {
-  font-size: 0.85rem;
+    &:focus-visible {
+      outline: 2px solid var(--color-primary-hover);
+      outline-offset: 1px;
+    }
+  }
 }

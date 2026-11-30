@@ -3,6 +3,9 @@
 }
 
 .timeline {
+  --name-column: 210px;
+  --track-min: 560px;
+
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
@@ -12,8 +15,10 @@
 
 .row {
   display: grid;
-  grid-template-columns: 210px minmax(560px, 1fr);
+  grid-template-columns: var(--name-column) minmax(var(--track-min), 1fr);
+  min-width: calc(var(--name-column) + var(--track-min));
   border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .row--header {
@@ -35,6 +40,10 @@
 }
 
 .who {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: inherit;
   display: flex;
   flex-direction: column;
   align-items: flex-start;

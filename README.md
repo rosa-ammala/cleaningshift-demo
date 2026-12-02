@@ -8,6 +8,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-%2307405e.svg?style=for-the-badge&logo=sqlite&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
 ![Render](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=claude&logoColor=white)
 
 <img src ="docs/screenshot.png" alt="Päivänäkymä ja vaatii toimenpiteitä -lista" width="80%">
 
@@ -87,6 +88,7 @@ Siirtymäajat arvioidaan postinumeroalueiden perusteella: sama alue 15 min, vier
 | Backend | Node.js 22, Express 5, TypeScript, zod |
 | Tietokanta | SQLite (better-sqlite3) |
 | Testit | Vitest, supertest, Angularin testityökalut |
+| Kehitystyökalut | Claude Code, VS Code, Git |
 | Julkaisu | Render (yksi Web Service, joka tarjoaa sekä API:n että Angular-sovelluksen) |
 
 ## 🎯 Tärkeimmät valinnat
@@ -216,6 +218,26 @@ npm test -- --watch=false       # frontend kansiossa /client
 - **Frontend:** API-palvelu, apufunktiot ja keskeiset komponentit
 
 **Ei testattu:** dialogikomponentteja, koska testiympäristö (jsdom) ei tue `showModal()`-metodia, eikä end-to-end-testejä selaimessa ole tehty.
+
+---
+
+## 🤖 Tekoälyn käyttö
+
+Projekti on toteutettu käyttäen apuna [Claude Codea](https://claude.com/claude-code) pariohjelmoijana.
+
+**Claude Coden rooli:**
+- ongelman rajauksen ja toteutussuunnitelman ideointi
+- koodiehdotukset vaiheittain (backend, frontend, testit) ja niiden perustelut
+- virheiden selvittäminen ja korjausehdotukset
+
+**Oma roolini:**
+- päätökset ratkaistavasta ongelmasta, rajauksesta, teknologioista ja julkaisualustasta
+- jokaisen vaiheen läpikäynti, tiedostojen luonti ja komentojen ajaminen itse
+- testien ajaminen ja sovelluksen testaaminen käsin jokaisen vaiheen jälkeen
+- ulkoasu ja värimaailma, julkaisu Renderiin ja dokumentaatio
+- ehdotusten arviointi: osa hyväksyttiin, osa muutettiin ja osa hylättiin
+
+Etenin vaiheittain niin, että ymmärrän jokaisen osan ja pystyn perustelemaan tehdyt ratkaisut.
 
 ---
 
